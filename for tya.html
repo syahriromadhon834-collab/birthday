@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sweet 18th Birthday</title>
+    <!-- Mengambil Font Elegan dari Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-gold: #FFD700;
+            --secondary-gold: #FDB931;
+            --dark-bg: #121212;
+            --card-bg: rgba(255, 255, 255, 0.1);
+            --text-color: #ffffff;
+            --accent-pink: #ff69b4;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle at center, #2a1a3a 0%, #000000 100%);
+            color: var(--text-color);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* --- Animations --- */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes glow {
+            0% { text-shadow: 0 0 10px var(--primary-gold), 0 0 20px var(--secondary-gold); }
+            50% { text-shadow: 0 0 20px var(--primary-gold), 0 0 40px var(--secondary-gold); }
+            100% { text-shadow: 0 0 10px var(--primary-gold), 0 0 20px var(--secondary-gold); }
+        }
+
+        @keyframes flicker {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Canvas for Confetti/Fireworks --- */
+        #effects-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* --- Intro Section --- */
+        #intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #1a1a1a;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 1s ease-out, transform 1s ease-out;
+        }
+
+        .envelope {
+            cursor: pointer;
+            text-align: center;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .envelope-icon {
+            font-size: 5rem;
+            color: var(--primary-gold);
+            margin-bottom: 20px;
+        }
+
+        .click-hint {
+            font-size: 1.2rem;
+            color: #ccc;
+            letter-spacing: 2px;
+            animation: fadeIn 2s infinite;
+        }
+
+        /* --- Main Content --- */
+        #main-content {
+            opacity: 0;
+            transition: opacity 2s ease-in;
+            padding-bottom: 50px;
+        }
+
+        section {
+            padding: 60px 20px;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Typography */
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 4rem;
+            color: var(--primary-gold);
+            margin-bottom: 20px;
+            animation: glow 2s infinite;
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            color: var(--accent-pink);
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            color: #eee;
+        }
+
+        /* --- Cake Section --- */
+        .cake-container {
+            position: relative;
+            height: 300px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            margin: 40px 0;
+        }
+
+        .cake {
+            position: relative;
+            width: 250px;
+            height: 150px;
+            background: #6c4f3d; /* Chocolate sponge */
+            border-radius: 10px 10px 0 0;
+            box-shadow: 0 4px 0 #4a3527;
+        }
+
+        .cake::before {
+            content: '';
+            position: absolute;
+            top: -40px;
+            left: 0;
+            width: 100%;
+            height: 40px;
+            background: #f8f8ff; /* Cream icing */
+            border-radius: 10px 10px 0 0;
+            background-image: radial-gradient(circle at 10px 10px, var(--accent-pink) 2px, transparent 2.5px);
+            background-size: 20px 20px;
+        }
+
+        .candles {
+            position: absolute;
+            top: -70px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .candle {
+            width: 15px;
+            height: 50px;
+            background: repeating-linear-gradient(45deg, #fff, #fff 5px, var(--accent-pink) 5px, var(--accent-pink) 10px);
+            position: relative;
+            border-radius: 3px;
+        }
+
+        .flame {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 12px;
+            height: 20px;
+            background: radial-gradient(ellipse at bottom, #ffff00 0%, #ff4500 100%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: flicker 0.5s infinite alternate;
+            cursor: pointer;
+            transition: opacity 0.5s;
+            box-shadow: 0 0 10px #ff4500;
+        }
+
+        .flame.out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .instruction {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+
+        /* --- Gallery Section --- */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .photo-frame {
+            position: relative;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            transition: transform 0.3s;
+        }
+
+        .photo-frame:hover {
+            transform: scale(1.05) rotate(2deg);
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 4px;
+            display: block;
+        }
+
+        /* --- Message Card --- */
+        .message-card {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            margin-top: 30px;
+            position: relative;
+        }
+
+        .message-card::after {
+            content: '18';
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 4rem;
+            font-family: 'Dancing Script', cursive;
+            color: rgba(255, 255, 255, 0.05);
+            z-index: -1;
+        }
+
+        .btn-wish {
+            background: linear-gradient(45deg, var(--primary-gold), var(--secondary-gold));
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            color: #333;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-wish:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px var(--primary-gold);
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            h1 { font-size: 3rem; }
+            .cake { width: 200px; }
+            .message-card { padding: 25px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas untuk Efek -->
+    <canvas id="effects-canvas"></canvas>
+
+    <!-- Halaman Intro -->
+    <div id="intro-screen">
+        <div class="envelope" onclick="startJourney()">
+            <div class="envelope-icon">✉️</div>
+            <div class="click-hint">Klik surat untuk membuka</div>
+        </div>
+    </div>
+
+    <!-- Konten Utama -->
+    <main id="main-content">
+        
+        <!-- Hero Section -->
+        <section>
+            <h1>HAPPY BIRTHDAY BABE</h1>
+            <p>Selamat datang di umur baru dan kehidupan baru . Semoga hari bahagiamu ini seindah senyumanmu.</p>
+        </section>
+
+        <!-- Kue Interaktif -->
+        <section>
+            <h2>Tiup Lilinnya!</h2>
+            <div class="cake-container">
+                <div class="cake">
+                    <div class="candles">
+                        <div class="candle"><div class="flame" onclick="extinguishFlame(this)"></div></div>
+                        <div class="candle" style="height: 60px; top: -80px;"><div class="flame" onclick="extinguishFlame(this)"></div></div>
+                        <div class="candle"><div class="flame" onclick="extinguishFlame(this)"></div></div>
+                    </div>
+                </div>
+            </div>
+            <p class="instruction" id="candle-msg">Klik pada setiap api lilin untuk memadamkannya & membuat permohonan.</p>
+        </section>
+
+        <!-- Pesan Ucapan -->
+        <section>
+            <div class="message-card">
+                <h2>Harapan untukmu</h2>
+                <p>
+                    Selamat ulang tahun ke-18! 🎉<br><br>
+                    SITI FATIHA JANNAH <br><br>
+                    untuk nama yang di sebut semoga dengan bertambahnya umur kamu yang ke 18 ini, 
+                    semoga kamu lebih dewasa dan menemukan jati diri kamu.
+                    Berani mengejar mimpimu, dan selalu dikelilingi oleh orang-orang yang mencintaimu.
+                    dan semoga semua doa yang kamu langitkan tercapai di waktu yang tepat.
+                    Semoga senyuman indahmu tetap terjaga dan semoga hari ini bisa menjadi hari bahagia kamu!.
+                </p>
+                <button class="btn-wish" onclick="showExtraFireworks()">Terima Kasih! 🎁</button>
+            </div>
+        </section>
+
+        <footer>
+            Dibuat dengan ❤️ khusus untuk hari spesialmu.
+        </footer>
+    </main>
+
+    <script>
+        // --- State Management ---
+        let candlesOut = 0;
+        const totalCandles = 3;
+        let fireworksInterval;
+
+        // --- Intro Interaction ---
+        function startJourney() {
+            const intro = document.getElementById('intro-screen');
+            const main = document.getElementById('main-content');
+            
+            // Fade out intro
+            intro.style.opacity = '0';
+            intro.style.transform = 'scale(1.1)';
+            
+            setTimeout(() => {
+                intro.style.display = 'none';
+                main.style.opacity = '1';
+                
+                // Start subtle confetti
+                startConfetti();
+            }, 1000);
+        }
+
+        // --- Candle Interaction ---
+        function extinguishFlame(flameElement) {
+            if (flameElement.classList.contains('out')) return;
+
+            // Animasi padam
+            flameElement.classList.add('out');
+            
+            // Efek asap kecil (simulasi visual sederhana via console log atau effect logic tambahan jika mau)
+            candlesOut++;
+
+            if (candlesOut === totalCandles) {
+                document.getElementById('candle-msg').innerText = "Selamat Ulang Tahun! 🎂";
+                document.getElementById('candle-msg').style.color = "#FFD700";
+                document.getElementById('candle-msg').style.fontWeight = "bold";
+                
+                // Trigger Fireworks when candles are out
+                setTimeout(() => {
+                    launchBigFireworks();
+                }, 500);
+            }
+        }
+
+        // --- Canvas Effects System ---
+        const canvas = document.getElementById('effects-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // --- Confetti Logic ---
+        class Confetti {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height - canvas.height;
+                this.size = Math.random() * 8 + 4;
+                this.speedY = Math.random() * 3 + 2;
+                this.speedX = Math.random() * 2 - 1;
+                this.color = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 10 - 5;
+            }
+
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                this.rotation += this.rotationSpeed;
+
+                if (this.y > canvas.height) {
+                    this.y = -20;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate((this.rotation * Math.PI) / 180);
+                ctx.fillStyle = this.color;
+                ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+                ctx.restore();
+            }
+        }
+
+        // --- Fireworks Logic ---
+        class FireworkParticle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * 6 + 2;
+                this.vx = Math.cos(angle) * velocity;
+                this.vy = Math.sin(angle) * velocity;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.015 + 0.01;
+                this.gravity = 0.1;
+            }
+
+            update() {
+                this.vx *= 0.98; // friction
+                this.vy *= 0.98;
+                this.vy += this.gravity;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.alpha -= this.decay;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function startConfetti() {
+            // Create initial batch of confetti
+            for (let i = 0; i < 50; i++) {
+                particles.push(new Confetti());
+            }
+            animate();
+        }
+
+        function launchBigFireworks() {
+            let count = 0;
+            fireworksInterval = setInterval(() => {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * (canvas.height / 2);
+                const color = `hsl(${Math.random() * 360}, 100%, 60%)`;
+                
+                for (let i = 0; i < 30; i++) {
+                    particles.push(new FireworkParticle(x, y, color));
+                }
+                count++;
+                if (count > 10) clearInterval(fireworksInterval);
+            }, 300);
+        }
+
+        function showExtraFireworks() {
+            // Manual trigger from button
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    const x = Math.random() * canvas.width;
+                    const y = Math.random() * (canvas.height / 2);
+                    const color = `hsl(${Math.random() * 360}, 100%, 60%)`;
+                    for (let j = 0; j < 40; j++) {
+                        particles.push(new FireworkParticle(x, y, color));
+                    }
+                }, i * 200);
+            }
+        }
+
+        // --- Main Animation Loop ---
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+
+                // Remove dead particles (fireworks that faded out)
+                if (particles[i].alpha <= 0 && particles[i] instanceof FireworkParticle) {
+                    particles.splice(i, 1);
+                    i--;
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+    </script>
+</body>
+</html>
